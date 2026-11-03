@@ -42,7 +42,7 @@ function SignIn() {
         return;
       }
 
-      const user = data.user || data.userDto;
+      const user = data.user;
 
       if (user && user.status === 'WITHDRAWN') {
         const confirmRestore = window.confirm(

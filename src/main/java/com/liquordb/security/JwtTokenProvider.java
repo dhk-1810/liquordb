@@ -10,6 +10,7 @@ import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 import java.text.ParseException;
 import java.util.Date;
@@ -28,6 +29,7 @@ public class JwtTokenProvider {
     private JWSVerifier verifier;
     private static final String TOKEN_TYPE_ACCESS = "ACCESS";
     private static final String TOKEN_TYPE_REFRESH = "REFRESH";
+    private static final JWSAlgorithm ALLOWED_ALGORITHM = JWSAlgorithm.HS256;
 
     // 토큰 서명과 검증에 필요한 암호화 도구를 초기화
     @PostConstruct
@@ -90,8 +92,19 @@ public class JwtTokenProvider {
 
     // 토큰 내부 데이터(Claims) 추출
     public JWTClaimsSet getClaims(String token) {
+        if (!StringUtils.hasText(token)) {
+            throw new InvalidTokenException();
+        }
+
         try {
             SignedJWT signedJWT = SignedJWT.parse(token);
+
+            // 허용 알고리즘 고정 검증 (alg: none 및 알고리즘 교체 공격 방어)
+            JWSAlgorithm algorithm = signedJWT.getHeader().getAlgorithm();
+            if (!ALLOWED_ALGORITHM.equals(algorithm)) {
+                log.warn("지원되지 않거나 비정상적인 JWT 알고리즘입니다: {}", algorithm);
+                throw new InvalidTokenException();
+            }
 
             if (!signedJWT.verify(verifier)) {
                 throw new InvalidTokenException();
@@ -113,6 +126,10 @@ public class JwtTokenProvider {
 
     // 토큰 유효성 검사
     public boolean validateAccessToken(String token) {
+        if (!StringUtils.hasText(token)) {
+            return false;
+        }
+
         try {
             JWTClaimsSet claims = getClaims(token);
             // 필요 시 토큰 타입 체크 추가
@@ -124,6 +141,10 @@ public class JwtTokenProvider {
 
     // Refresh Token 검증
     public boolean validateRefreshToken(String token) {
+        if (!StringUtils.hasText(token)) {
+            return false;
+        }
+
         try {
             JWTClaimsSet claims = getClaims(token);
             return claims.getStringClaim("type").equals("REFRESH");

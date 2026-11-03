@@ -56,7 +56,7 @@ jobs:
           username: ${{ secrets.EC2_USERNAME }}
           key: ${{ secrets.EC2_SSH_KEY }}
           port: ${{ secrets.EC2_PORT || 22 }}
-          source: "liquordb-app.tar.gz,docker-compose.light.yml"
+          source: "liquordb-app.tar.gz,docker-compose.yml"
           target: "/home/ec2-user/app"
 
       - name: Deploy on EC2 via SSH
@@ -70,7 +70,7 @@ jobs:
             cd /home/ec2-user/app
             gunzip -c liquordb-app.tar.gz | docker load
             rm -f liquordb-app.tar.gz
-            docker compose -f docker-compose.light.yml up -d
+            docker compose up -d
             docker image prune -f
 
       - name: Revoke runner IP from EC2 Security Group

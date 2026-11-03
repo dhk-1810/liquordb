@@ -51,7 +51,7 @@ function NoticesList() {
     const checkUserRole = async () => {
       try {
         const authData = await fetchAuthToken();
-        if (authData?.userDto?.role === 'ADMIN') {
+        if (authData?.user?.role === 'ADMIN') {
           setIsAdmin(true);
         }
       } catch (err) {

@@ -458,7 +458,7 @@ function LiquorDetail() {
           try {
             const jwtData = await fetchAuthToken();
             if (jwtData) {
-              setCurrentUser(jwtData.userDto);
+              setCurrentUser(jwtData.user);
               headers['Authorization'] = `Bearer ${jwtData.accessToken}`;
             }
           } catch (e) {

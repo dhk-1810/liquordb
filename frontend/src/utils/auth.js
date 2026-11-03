@@ -15,7 +15,7 @@ export const fetchAuthToken = async () => {
         localStorage.removeItem('isLoggedIn');
         throw new Error('Token refresh failed');
       }
-      return await res.json(); // returns jwtData containing userDto and accessToken
+      return await res.json(); // returns jwtData containing user and accessToken
     })
     .finally(() => {
       // Clear the promise so next time we call it, we make a new request
