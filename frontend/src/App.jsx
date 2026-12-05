@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import './i18n';
@@ -17,6 +17,7 @@ import ResetPassword from './pages/ResetPassword';
 import Withdraw from './pages/Withdraw';
 import Admin from './pages/Admin';
 import NotificationDropdown from './components/NotificationDropdown';
+import ChatbotWidget from './components/ChatbotWidget';
 import { fetchAuthToken } from './utils/auth';
 
 function LanguageToggle() {
@@ -50,8 +51,32 @@ function AppContent() {
   const [user, setUser] = useState(null);
   const [profileImageUrl, setProfileImageUrl] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [showChatbotButton, setShowChatbotButton] = useState(() => {
+    return localStorage.getItem('show_chatbot_button') !== 'false';
+  });
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const profileMenuRef = useRef(null);
   const location = useLocation();
   const { t } = useTranslation();
+
+  const toggleChatbotButton = () => {
+    setShowChatbotButton((prev) => {
+      const next = !prev;
+      localStorage.setItem('show_chatbot_button', String(next));
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(e.target)) {
+        setIsProfileMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const isAdmin = user?.role === 'ADMIN';
   const isAdminActive = location.pathname.startsWith('/admin');
@@ -127,9 +152,73 @@ function AppContent() {
                   <div className="w-10 h-10 rounded-full bg-slate-200 animate-pulse"></div>
                 ) : user ? (
                   <>
-                    <Link to="/mypage" className="focus:outline-none flex items-center justify-center transform hover:scale-105 transition-transform" title="Go to My Page">
-                      <img src={profileImageUrl || '/default-avatar.svg'} alt={user.username} className={`w-10 h-10 rounded-full object-cover border-2 shadow-sm transition-colors bg-white ${isMyPageActive ? 'border-amber-500' : 'border-white hover:border-amber-400'}`} />
-                    </Link>
+                    <div className="relative" ref={profileMenuRef}>
+                      <button
+                        type="button"
+                        onClick={() => setIsProfileMenuOpen((prev) => !prev)}
+                        className="focus:outline-none flex items-center justify-center transform hover:scale-105 transition-transform cursor-pointer"
+                        title={user.username}
+                      >
+                        <img
+                          src={profileImageUrl || '/default-avatar.svg'}
+                          alt={user.username}
+                          className={`w-10 h-10 rounded-full object-cover border-2 shadow-sm transition-colors bg-white ${
+                            isMyPageActive || isProfileMenuOpen ? 'border-amber-500' : 'border-white hover:border-amber-400'
+                          }`}
+                        />
+                      </button>
+
+                      {isProfileMenuOpen && (
+                        <div className="absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-slate-200 py-2 z-50 animate-fade-in">
+                          <div className="px-4 py-2.5 border-b border-slate-100">
+                            <p className="text-sm font-bold text-slate-900 truncate">{user.username}</p>
+                            {user.email && <p className="text-xs text-slate-400 truncate">{user.email}</p>}
+                          </div>
+
+                          <div className="py-1">
+                            <Link
+                              to="/mypage"
+                              onClick={() => setIsProfileMenuOpen(false)}
+                              className="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-amber-50 hover:text-amber-700 transition-colors"
+                            >
+                              <span>👤</span>
+                              <span>{t('nav.myPage')}</span>
+                            </Link>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setIsChatOpen(true);
+                                setIsProfileMenuOpen(false);
+                              }}
+                              className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-amber-50 hover:text-amber-700 transition-colors cursor-pointer text-left"
+                            >
+                              <span>🥃</span>
+                              <span>{t('nav.openChatbot')}</span>
+                            </button>
+
+                            <div className="flex items-center justify-between px-4 py-2 text-sm text-slate-700">
+                              <span className="select-none">{t('nav.showChatbotButton')}</span>
+                              <button
+                                type="button"
+                                role="switch"
+                                aria-checked={showChatbotButton}
+                                onClick={toggleChatbotButton}
+                                className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+                                  showChatbotButton ? 'bg-amber-500' : 'bg-slate-300'
+                                }`}
+                              >
+                                <span
+                                  className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                                    showChatbotButton ? 'translate-x-4.5' : 'translate-x-1'
+                                  }`}
+                                />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                     <NotificationDropdown />
                     <button onClick={handleSignOut} className="hover:text-amber-600 transition-colors font-semibold ml-2">
                       {t('nav.signOut')}
@@ -166,6 +255,13 @@ function AppContent() {
           <Route path="/withdraw" element={<Withdraw />} />
         </Routes>
       </main>
+
+      <ChatbotWidget
+        user={user}
+        isOpen={isChatOpen}
+        onOpenChange={setIsChatOpen}
+        showFloatingButton={showChatbotButton}
+      />
 
       <style>{`
         @keyframes fadeInUp {

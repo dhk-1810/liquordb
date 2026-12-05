@@ -47,11 +47,14 @@ class SommelierChatServiceTest {
     @Mock
     private LiquorRepository liquorRepository;
 
+    @Mock
+    private ChatMessageRepository chatMessageRepository;
+
     private SommelierChatService sommelierChatService;
 
     @BeforeEach
     void setUp() {
-        sommelierChatService = new SommelierChatService(chatClient, vectorStore, liquorRepository);
+        sommelierChatService = new SommelierChatService(chatClient, vectorStore, liquorRepository, chatMessageRepository);
         ReflectionTestUtils.setField(sommelierChatService, "mcpClientEnabled", true);
 
         when(chatClient.prompt()).thenReturn(requestSpec);

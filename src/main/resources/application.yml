@@ -54,16 +54,16 @@ spring:
   ai:
     google:
       genai:
-        api-key: ${GEMINI_API_KEY:dummy-gemini-api-key}
+        api-key: ${GEMINI_API_KEY}
         chat:
           options:
-            model: ${GEMINI_CHAT_MODEL:gemini-2.5-flash}
+            model: ${GEMINI_CHAT_MODEL}
             temperature: 0.4
         embedding:
-          api-key: ${GEMINI_API_KEY:dummy-gemini-api-key}
+          api-key: ${GEMINI_API_KEY}
           text:
             options:
-              model: ${GEMINI_EMBEDDING_MODEL:gemini-embedding-001}
+              model: ${GEMINI_EMBEDDING_MODEL}
     vectorstore:
       qdrant:
         host: ${QDRANT_HOST:localhost}

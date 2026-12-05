@@ -6,7 +6,25 @@
     "notices": "Notices",
     "signIn": "Sign In",
     "signUp": "Sign Up",
-    "signOut": "Sign Out"
+    "signOut": "Sign Out",
+    "myPage": "My Page",
+    "openChatbot": "Open AI Sommelier",
+    "showChatbotButton": "Show Chatbot Button"
+  },
+  "chatbot": {
+    "title": "AI Sommelier",
+    "subtitle": "Recommendations · Reviews · FAQ",
+    "placeholder": "Ask for drink recommendations or questions...",
+    "send": "Send",
+    "clear": "Clear",
+    "clearConfirm": "Delete all saved chat history?",
+    "emptyTitle": "Ask me anything!",
+    "emptyDesc": "I can help with drink recommendations, pairing tips, notices, and FAQs.",
+    "guestNotice": "Conversations are not saved when signed out.",
+    "liquorContextBadge": "Asking about current liquor (#{{id}})",
+    "sources": "Sources",
+    "error": "Failed to get a response. Please try again later.",
+    "thinking": "Sommelier is preparing an answer..."
   },
   "admin": {
     "title": "Admin Dashboard",

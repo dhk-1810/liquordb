@@ -10,6 +10,8 @@ services:
       - liquordb-network
     environment:
       SERVER_ID: app-1
+      MCP_SERVER_URL: http://mcp-server:8081
+      QDRANT_HOST: qdrant
     env_file:
       - .env.local
     depends_on:
@@ -17,8 +19,11 @@ services:
         condition: service_healthy
       redis:
         condition: service_started
+      qdrant:
+        condition: service_started
+      mcp-server:
+        condition: service_started
 
-  # --- Backend 2 (Spring Boot) ---
   app-2:
     build: .
     image: liquordb-app:latest
@@ -26,12 +31,19 @@ services:
       - liquordb-network
     environment:
       SERVER_ID: app-2
+      MCP_SERVER_URL: http://mcp-server:8081
+      QDRANT_HOST: qdrant
+      SPRING_AI_VECTORSTORE_QDRANT_INITIALIZE_SCHEMA: "false" # app-1만 Collection을 생성하게 해 층돌 방지.
     env_file:
       - .env.local
     depends_on:
       mysql:
         condition: service_healthy
       redis:
+        condition: service_started
+      qdrant:
+        condition: service_started
+      mcp-server:
         condition: service_started
 
   # --- Infrastructure ---
@@ -77,6 +89,21 @@ services:
       - "6334:6334" # gRPC (Spring AI QdrantVectorStore 연결)
     volumes:
       - qdrant_data:/qdrant/storage
+
+  mcp-server:
+    build:
+      context: .
+      dockerfile: mcp-server/Dockerfile
+    image: liquordb-mcp-server:latest
+    networks:
+      - liquordb-network
+    ports:
+      - "8081:8081"
+    env_file:
+      - .env.local
+    depends_on:
+      mysql:
+        condition: service_healthy
 
   nginx:
     image: nginx:1.25-alpine

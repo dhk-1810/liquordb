@@ -51,8 +51,7 @@ public class VectorSyncService {
                             vectorStore.add(List.of(document));
                             log.info("Synced review {} to Qdrant (docId={})", reviewId, document.getId());
                         },
-                        () -> deleteReview(reviewId)
-                );
+                        () -> deleteReview(reviewId));
     }
 
     public void deleteReview(Long reviewId) {
@@ -76,8 +75,7 @@ public class VectorSyncService {
                             vectorStore.add(List.of(document));
                             log.info("Synced notice {} to Qdrant (docId={})", noticeId, document.getId());
                         },
-                        () -> deleteNotice(noticeId)
-                );
+                        () -> deleteNotice(noticeId));
     }
 
     public void deleteNotice(Long noticeId) {
@@ -116,8 +114,7 @@ public class VectorSyncService {
                 reviewDocs.size(),
                 noticeDocs.size(),
                 termsDocs.size(),
-                faqDocs.size()
-        );
+                faqDocs.size());
     }
 
     private Document toReviewDocument(Review review) {
@@ -126,11 +123,12 @@ public class VectorSyncService {
                 ? liquor.getNameKo() + " (" + liquor.getName() + ")"
                 : liquor.getName();
 
-        String tagsText = review.getReviewTags() == null ? "" : review.getReviewTags().stream()
-                .map(ReviewTag::getTag)
-                .map(tag -> "#" + tag.getName())
-                .distinct()
-                .collect(Collectors.joining(" "));
+        String tagsText = review.getReviewTags() == null ? ""
+                : review.getReviewTags().stream()
+                        .map(ReviewTag::getTag)
+                        .map(tag -> "#" + tag.getName())
+                        .distinct()
+                        .collect(Collectors.joining(" "));
 
         StringBuilder content = new StringBuilder();
         content.append("주류: ").append(liquorName).append('\n');

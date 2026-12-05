@@ -1,9 +1,11 @@
 package com.liquordb.ai.chat;
 
+import com.liquordb.ai.chat.dto.ChatHistoryMessageDto;
 import com.liquordb.ai.chat.dto.ChatRequest;
 import com.liquordb.ai.chat.dto.ChatResponse;
 import com.liquordb.ai.chat.dto.ChatSourceDto;
 import com.liquordb.ai.rag.RagDocumentType;
+import com.liquordb.entity.ChatMessage;
 import com.liquordb.entity.Liquor;
 import com.liquordb.entity.LiquorTag;
 import com.liquordb.entity.liquordetail.BeerDetail;
@@ -26,8 +28,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -56,12 +60,16 @@ public class SommelierChatService {
     private final ChatClient sommelierChatClient;
     private final VectorStore vectorStore;
     private final LiquorRepository liquorRepository;
+    private final ChatMessageRepository chatMessageRepository;
 
     @Value("${spring.ai.mcp.client.enabled:false}")
     private boolean mcpClientEnabled;
 
-    @Transactional(readOnly = true)
     public ChatResponse chat(ChatRequest request) {
+        return chat(request, null);
+    }
+
+    public ChatResponse chat(ChatRequest request, UUID userId) {
         String liquorContext = null;
         List<Document> reviewDocs = List.of();
 
@@ -86,11 +94,33 @@ public class SommelierChatService {
                 .call()
                 .content();
 
+        if (userId != null) {
+            String safeAnswer = answer != null ? answer : "";
+            chatMessageRepository.saveAll(List.of(
+                    ChatMessage.ofUser(userId, request.message(), request.liquorId()),
+                    ChatMessage.ofAssistant(userId, safeAnswer, request.liquorId())
+            ));
+        }
+
         List<ChatSourceDto> sources = allRetrieved.stream()
                 .map(this::toSourceDto)
                 .toList();
 
         return new ChatResponse(answer, sources, mcpClientEnabled);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ChatHistoryMessageDto> getHistory(UUID userId) {
+        List<ChatMessage> recentDesc = new ArrayList<>(chatMessageRepository.findTop100ByUserIdOrderByIdDesc(userId));
+        Collections.reverse(recentDesc);
+        return recentDesc.stream()
+                .map(ChatHistoryMessageDto::from)
+                .toList();
+    }
+
+    @Transactional
+    public void clearHistory(UUID userId) {
+        chatMessageRepository.deleteAllByUserId(userId);
     }
 
     private List<Document> retrieveLiquorReviews(String query, Long liquorId) {
