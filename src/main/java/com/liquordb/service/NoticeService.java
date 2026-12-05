@@ -1,5 +1,6 @@
 package com.liquordb.service;
 
+import com.liquordb.ai.rag.event.NoticeChangedEvent;
 import com.liquordb.dto.PageResponse;
 import com.liquordb.dto.notice.NoticeListGetRequest;
 import com.liquordb.dto.notice.NoticeRequest;
@@ -11,11 +12,11 @@ import com.liquordb.enums.SortDirection;
 import com.liquordb.exception.notice.NoticeNotFoundException;
 import com.liquordb.exception.user.UserNotFoundException;
 import com.liquordb.mapper.NoticeMapper;
-import com.liquordb.redis.RedisLockProvider;
 import com.liquordb.repository.notice.NoticeListGetCondition;
 import com.liquordb.repository.notice.NoticeRepository;
 import com.liquordb.repository.user.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -41,6 +42,7 @@ public class NoticeService {
     private final NoticeRepository noticeRepository;
     private final RedisTemplate<String, Object> redisTemplate;
     private final StringRedisTemplate stringRedisTemplate;
+    private final ApplicationEventPublisher eventPublisher;
 
     // 단건 조회
     @Transactional(readOnly = true)
@@ -136,6 +138,7 @@ public class NoticeService {
 
         redisTemplate.opsForValue().set(DETAIL_KEY_PREFIX + notice.getId(), response); // 단건 캐싱
         syncNoticeIndex(notice);
+        eventPublisher.publishEvent(new NoticeChangedEvent(notice.getId(), false));
         return response;
     }
 
@@ -152,6 +155,7 @@ public class NoticeService {
 
         // 단건 삭제 - 조회 시 다시 캐싱
         redisTemplate.delete(DETAIL_KEY_PREFIX + notice.getId());
+        eventPublisher.publishEvent(new NoticeChangedEvent(notice.getId(), false));
         return response;
     }
 
@@ -199,6 +203,7 @@ public class NoticeService {
 
         // ID 목록 업데이트
         syncNoticeIndex(notice);
+        eventPublisher.publishEvent(new NoticeChangedEvent(notice.getId(), true));
     }
 
     private void syncNoticeIndex(Notice notice) {

@@ -65,6 +65,23 @@ public interface ReviewRepository extends JpaRepository<Review, Long>, CustomRev
     @Query("UPDATE Review r SET r.likeCount = CASE WHEN r.likeCount + :delta < 0 THEN 0 ELSE r.likeCount + :delta END WHERE r.id = :id")
     void updateLikeCount(@Param("id") Long id, @Param("delta") int delta);
 
+    @Query("SELECT DISTINCT r FROM Review r " +
+            "JOIN FETCH r.liquor l " +
+            "LEFT JOIN FETCH r.reviewTags rt " +
+            "LEFT JOIN FETCH rt.tag " +
+            "WHERE r.status = :status AND l.isDeleted = false")
+    List<Review> findAllActiveWithLiquorAndTags(@Param("status") Review.ReviewStatus status);
+
+    @Query("SELECT r FROM Review r " +
+            "JOIN FETCH r.liquor l " +
+            "LEFT JOIN FETCH r.reviewTags rt " +
+            "LEFT JOIN FETCH rt.tag " +
+            "WHERE r.id = :id AND r.status = :status AND l.isDeleted = false")
+    Optional<Review> findByIdActiveWithLiquorAndTags(
+            @Param("id") Long id,
+            @Param("status") Review.ReviewStatus status
+    );
+
     @Modifying(clearAutomatically = true)
     @Query("UPDATE Review r SET r.user = null WHERE r.user.id IN :userIds")
     void setNullUserByUserIds(@Param("userIds") List<UUID> userIds);

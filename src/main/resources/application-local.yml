@@ -15,5 +15,17 @@ spring:
       idle-timeout: 600000
       max-lifetime: 1800000
 
+  ai:
+    vectorstore:
+      qdrant:
+        initialize-schema: ${QDRANT_INITIALIZE_SCHEMA:true}
+    mcp:
+      client:
+        enabled: ${MCP_CLIENT_ENABLED:true}
+
+liquordb:
+  ai:
+    rag-sync-enabled: ${RAG_SYNC_ENABLED:true}
+
 cors:
   allowed-origins: "http://localhost:5173,http://127.0.0.1:5173"

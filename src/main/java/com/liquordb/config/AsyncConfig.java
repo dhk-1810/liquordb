@@ -33,4 +33,17 @@ public class AsyncConfig {
         return executor;
     }
 
+    @Bean(name = "ragTaskExecutor")
+    public TaskExecutor ragTaskExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(2);
+        executor.setMaxPoolSize(4);
+        executor.setQueueCapacity(100);
+        executor.setThreadNamePrefix("RagSync-");
+        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
+        executor.setTaskDecorator(taskDecorator());
+        executor.initialize();
+        return executor;
+    }
+
 }

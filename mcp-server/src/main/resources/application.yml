@@ -1,0 +1,37 @@
+server:
+  port: ${MCP_SERVER_PORT:8081}
+
+spring:
+  application:
+    name: liquordb-mcp-server
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${DB_ENDPOINT:localhost}:${DB_PORT:3306}/${DB_NAME:liquordb}?serverTimezone=Asia/Seoul
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:}
+    hikari:
+      read-only: true
+      maximum-pool-size: 5
+      minimum-idle: 2
+      connection-timeout: 10000
+
+  ai:
+    mcp:
+      server:
+        name: liquordb-mcp-server
+        version: 1.0.0
+        type: SYNC
+        protocol: STATELESS
+        streamable-http:
+          mcp-endpoint: /mcp
+        capabilities:
+          tool: true
+          resource: false
+          prompt: false
+          completion: false
+
+logging:
+  level:
+    com.liquordb.mcp: INFO
+    org.springframework.ai.mcp: INFO

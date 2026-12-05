@@ -80,6 +80,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/reviews", "/api/reviews/**").permitAll() // 리뷰 및 리뷰 번역 조회 허용
                         .requestMatchers(HttpMethod.GET, "/api/comments", "/api/comments/**").permitAll() // 댓글, 답글 및 댓글 번역 조회 허용
                         .requestMatchers(HttpMethod.GET, "/api/notices", "/api/notices/**").permitAll() // 공지 조회 허용
+                        .requestMatchers(HttpMethod.POST, "/api/chat").permitAll() // 소믈리에 챗봇 허용
                         .anyRequest().authenticated()
                 );
 

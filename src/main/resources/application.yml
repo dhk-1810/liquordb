@@ -51,7 +51,41 @@ spring:
           starttls:
             enable: true
 
+  ai:
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY:dummy-gemini-api-key}
+        chat:
+          options:
+            model: ${GEMINI_CHAT_MODEL:gemini-2.5-flash}
+            temperature: 0.4
+        embedding:
+          api-key: ${GEMINI_API_KEY:dummy-gemini-api-key}
+          text:
+            options:
+              model: ${GEMINI_EMBEDDING_MODEL:gemini-embedding-001}
+    vectorstore:
+      qdrant:
+        host: ${QDRANT_HOST:localhost}
+        port: ${QDRANT_PORT:6334}
+        collection-name: ${QDRANT_COLLECTION:liquordb_knowledge}
+        initialize-schema: ${QDRANT_INITIALIZE_SCHEMA:false}
+    mcp:
+      client:
+        enabled: ${MCP_CLIENT_ENABLED:false}
+        type: SYNC
+        request-timeout: 15s
+        toolcallback:
+          enabled: true
+        streamable-http:
+          connections:
+            liquordb-mcp:
+              url: ${MCP_SERVER_URL:http://localhost:8081}
+              endpoint: /mcp
+
 liquordb:
+  ai:
+    rag-sync-enabled: ${RAG_SYNC_ENABLED:false}
   frontend-url: ${FRONTEND_URL:http://localhost:5173}
   storage:
     s3:

@@ -1,6 +1,7 @@
 package com.liquordb.service;
 
 import com.liquordb.LiquorActivityManager;
+import com.liquordb.ai.rag.event.ReviewChangedEvent;
 import com.liquordb.dto.CursorPageResponse;
 import com.liquordb.dto.FileResponseDto;
 import com.liquordb.dto.PageResponse;
@@ -30,6 +31,7 @@ import com.liquordb.repository.tag.TagRepository;
 import com.liquordb.repository.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
@@ -58,6 +60,7 @@ public class ReviewService {
     private final FileService fileService; // 단방향 참조
     private final S3Service s3Service; // 단방향 참조
     private final LiquorActivityManager liquorActivityManager;
+    private final ApplicationEventPublisher eventPublisher;
 
     // 리뷰 등록
     @Transactional
@@ -105,6 +108,7 @@ public class ReviewService {
 
         liquorRepository.updateReviewStats(liquorId, request.rating().doubleValue());
         liquorActivityManager.trackActivity(liquorId, 10);
+        eventPublisher.publishEvent(new ReviewChangedEvent(review.getId(), false));
 
         return ReviewMapper.toDto(review, tagDtos, imageUrls, s3Service.getProfileImageUrl(review.getUser().getProfileImageKey()), false);
     }
@@ -224,6 +228,7 @@ public class ReviewService {
         // 주종별 디테일 수정
         reviewDetailUpdater.updateDetail(review.getDetail(), request.detailRequest());
         reviewRepository.save(review);
+        eventPublisher.publishEvent(new ReviewChangedEvent(review.getId(), false));
 
         List<String> imageUrls = getImageUrls(review);
         Set<TagResponseDto> tags = getTags(review);
@@ -251,6 +256,7 @@ public class ReviewService {
 
         review.softDelete(reviewDeletedAt);
         reviewRepository.save(review);
+        eventPublisher.publishEvent(new ReviewChangedEvent(review.getId(), true));
     }
 
     private Set<TagResponseDto> getTags(Review review) {
