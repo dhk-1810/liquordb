@@ -42,7 +42,7 @@ public class SommelierChatService {
     private static final int REVIEW_TOP_K = 5;
     private static final double REVIEW_SIMILARITY_THRESHOLD = 0.55;
     private static final int POLICY_TOP_K = 3;
-    private static final double POLICY_SIMILARITY_THRESHOLD = 0.60;
+    private static final double POLICY_SIMILARITY_THRESHOLD = 0.78;
     private static final int SNIPPET_MAX_LENGTH = 140;
 
     private static final String SYSTEM_PROMPT = """
