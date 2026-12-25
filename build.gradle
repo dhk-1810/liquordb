@@ -48,6 +48,7 @@ dependencies {
     implementation 'org.springframework.ai:spring-ai-starter-model-google-genai-embedding'
     implementation 'org.springframework.ai:spring-ai-starter-vector-store-qdrant'
     implementation 'org.springframework.ai:spring-ai-starter-mcp-client'
+    implementation 'com.github.ben-manes.caffeine:caffeine'
 
 	compileOnly 'org.projectlombok:lombok'
 
