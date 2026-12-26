@@ -4,7 +4,7 @@ spring:
       on-profile: local
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://${DB_ENDPOINT:localhost}:3306/${DB_NAME}?serverTimezone=Asia/Seoul
+    url: jdbc:mysql://${DB_ENDPOINT}:3306/${DB_NAME}?serverTimezone=Asia/Seoul
     username: ${DB_USER}
     password: ${DB_PASSWORD}
 
@@ -18,14 +18,14 @@ spring:
   ai:
     vectorstore:
       qdrant:
-        initialize-schema: ${QDRANT_INITIALIZE_SCHEMA:true}
+        initialize-schema: ${QDRANT_INITIALIZE_SCHEMA}
     mcp:
       client:
-        enabled: ${MCP_CLIENT_ENABLED:true}
+        enabled: ${MCP_CLIENT_ENABLED}
 
 liquordb:
   ai:
-    rag-sync-enabled: ${RAG_SYNC_ENABLED:true}
+    rag-sync-enabled: ${RAG_SYNC_ENABLED}
 
 cors:
   allowed-origins: "http://localhost:5173,http://127.0.0.1:5173"

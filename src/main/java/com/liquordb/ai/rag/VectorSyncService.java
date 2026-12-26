@@ -36,7 +36,7 @@ public class VectorSyncService {
     private final ReviewRepository reviewRepository;
     private final NoticeRepository noticeRepository;
 
-    @Value("${liquordb.ai.rag-sync-enabled:false}")
+    @Value("${liquordb.ai.rag-sync-enabled}")
     private boolean ragSyncEnabled;
 
     @Transactional(readOnly = true)

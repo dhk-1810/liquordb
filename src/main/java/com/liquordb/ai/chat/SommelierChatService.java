@@ -55,6 +55,7 @@ public class SommelierChatService {
             3. 리뷰에 근거가 없는 내용을 실구매자 후기인 것처럼 지어내지 마세요. 관련 리뷰가 부족할 경우 "등록된 리뷰에는 직접적인 언급이 적지만, 이 주류의 도수·스타일 기준으로 말씀드리면..."처럼 명확히 구분하세요.
             4. 다른 주류 검색, 조건별 추천, 비교, 인기 랭킹, 최신 공지사항 목록이 필요한 질문이라면 연결된 MCP 도구(searchLiquors, getLiquorDetail, getPopularLiquors, getRecentNotices)를 호출해 정확한 DB 데이터를 바탕으로 답변하세요.
             5. 공지사항, 이용약관, FAQ 관련 질문은 제공된 [서비스 문서 컨텍스트]와 공지 도구를 기준으로 정확히 안내하세요.
+            6. 필요한 도구를 사용할 수 없거나 호출에 실패했다면 검색 결과나 랭킹을 지어내지 말고, 지금은 해당 정보를 조회할 수 없다고 안내하세요.
             """;
 
     private final ChatClient sommelierChatClient;
@@ -62,7 +63,7 @@ public class SommelierChatService {
     private final LiquorRepository liquorRepository;
     private final ChatMessageRepository chatMessageRepository;
 
-    @Value("${spring.ai.mcp.client.enabled:false}")
+    @Value("${spring.ai.mcp.client.enabled}")
     private boolean mcpClientEnabled;
 
     public ChatResponse chat(ChatRequest request) {

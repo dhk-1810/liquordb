@@ -37,7 +37,7 @@ spring:
   data:
     redis:
       host: ${REDIS_HOST}
-      port: ${REDIS_PORT:6379}
+      port: ${REDIS_PORT}
 
   mail:
     host: ${MAIL_HOST}
@@ -67,13 +67,14 @@ spring:
               model: ${GEMINI_EMBEDDING_MODEL}
     vectorstore:
       qdrant:
-        host: ${QDRANT_HOST:localhost}
-        port: ${QDRANT_PORT:6334}
-        collection-name: ${QDRANT_COLLECTION:liquordb_knowledge}
-        initialize-schema: ${QDRANT_INITIALIZE_SCHEMA:false}
+        host: ${QDRANT_HOST}
+        port: ${QDRANT_PORT}
+        collection-name: ${QDRANT_COLLECTION}
+        initialize-schema: ${QDRANT_INITIALIZE_SCHEMA}
     mcp:
       client:
-        enabled: ${MCP_CLIENT_ENABLED:false}
+        enabled: ${MCP_CLIENT_ENABLED}
+        initialized: false # 부팅 시 연결하지 않고 첫 챗봇 요청 때 연결 (MCP 서버가 꺼져 있어도 앱이 뜨도록)
         type: SYNC
         request-timeout: 15s
         toolcallback:
@@ -81,13 +82,13 @@ spring:
         streamable-http:
           connections:
             liquordb-mcp:
-              url: ${MCP_SERVER_URL:http://localhost:8081}
+              url: ${MCP_SERVER_URL}
               endpoint: /mcp
 
 liquordb:
   ai:
-    rag-sync-enabled: ${RAG_SYNC_ENABLED:false}
-  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+    rag-sync-enabled: ${RAG_SYNC_ENABLED}
+  frontend-url: ${FRONTEND_URL}
   storage:
     s3:
       region: ${AWS_REGION}
@@ -104,7 +105,7 @@ logging:
 jwt:
   secret: ${JWT_SECRET_KEY}
   issuer: ${JWT_ISSUER}
-  access-token-validity-in-ms: ${JWT_ACCESS_TOKEN_VALIDITY:300000}
+  access-token-validity-in-ms: ${JWT_ACCESS_TOKEN_VALIDITY}
   refresh-token-validity-in-ms: ${JWT_REFRESH_TOKEN_VALIDITY}
 
 cors:

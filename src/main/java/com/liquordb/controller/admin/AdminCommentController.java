@@ -9,8 +9,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.UUID;
-
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/admin/comments")
@@ -22,8 +20,7 @@ public class AdminCommentController {
     // 댓글 조회 - 작성 유저, 댓글 상태 필터링 가능
     @GetMapping
     public ResponseEntity<PageResponse<CommentResponseDto>> getByUsernameAndCommentStatus(
-            @ModelAttribute CommentSearchRequest request
-    ) {
+            @ModelAttribute CommentSearchRequest request) {
         PageResponse<CommentResponseDto> comments = commentService.getAll(request);
         return ResponseEntity.ok(comments);
     }
