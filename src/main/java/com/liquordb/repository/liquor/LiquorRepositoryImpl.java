@@ -8,6 +8,7 @@ import com.liquordb.enums.SortLiquorBy;
 import com.liquordb.repository.liquor.condition.LiquorSearchCondition;
 import com.querydsl.core.types.*;
 import com.querydsl.core.types.dsl.Expressions;
+import com.querydsl.core.types.dsl.StringExpression;
 import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +22,7 @@ import org.springframework.util.StringUtils;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
@@ -195,8 +197,38 @@ public class LiquorRepositoryImpl implements CustomLiquorRepository{
         return subcategoryId != null ? liquor.subcategoryId.eq(subcategoryId) : null;
     }
 
+    /**
+     * 이름(영문/한글), 제조사, 소분류명(영문/한글), 태그명 중 하나라도 부분 일치하면 조회한다.
+     * 공백을 제거하고 비교해 "싱글몰트"와 "싱글 몰트"를 같은 검색어로 취급한다.
+     * 데이터가 많아져 성능 문제가 생기면 이 메서드만 MySQL FULLTEXT(ngram) 검색으로 교체한다.
+     */
     private Predicate keywordContains(String keyword) {
-        return keyword != null ? liquor.name.contains(keyword) : null;
+        if (!StringUtils.hasText(keyword)) {
+            return null;
+        }
+        String pattern = "%" + keyword.replaceAll("\\s+", "").toLowerCase(Locale.ROOT) + "%";
+
+        QLiquorSubcategory subcategory = QLiquorSubcategory.liquorSubcategory;
+        QLiquorTag keywordLiquorTag = new QLiquorTag("keywordLiquorTag");
+
+        return normalized(liquor.name).like(pattern)
+                .or(normalized(liquor.nameKo).like(pattern))
+                .or(normalized(liquor.manufacturer).like(pattern))
+                .or(liquor.subcategoryId.in(
+                        select(subcategory.id)
+                                .from(subcategory)
+                                .where(normalized(subcategory.name).like(pattern)
+                                        .or(normalized(subcategory.nameKo).like(pattern)))
+                ))
+                .or(select(keywordLiquorTag.liquor.id)
+                        .from(keywordLiquorTag)
+                        .where(keywordLiquorTag.liquor.id.eq(liquor.id),
+                                normalized(keywordLiquorTag.tag.name).like(pattern))
+                        .exists());
+    }
+
+    private StringExpression normalized(StringExpression path) {
+        return Expressions.stringTemplate("replace(lower({0}), ' ', '')", path);
     }
 
     private Predicate isDeletedEq(Boolean searchDeleted) {

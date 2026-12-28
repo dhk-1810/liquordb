@@ -3,6 +3,7 @@ package com.liquordb.service;
 import com.liquordb.dto.PageResponse;
 import com.liquordb.dto.tag.TagListGetRequest;
 import com.liquordb.dto.tag.TagResponseDto;
+import com.liquordb.dto.tag.TagSuggestionDto;
 import com.liquordb.entity.Tag;
 import com.liquordb.enums.SortDirection;
 import com.liquordb.exception.tag.TagNotFoundException;
@@ -14,11 +15,25 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @RequiredArgsConstructor
 @Service
 public class TagService {
 
+    private static final int DEFAULT_SUGGESTION_LIMIT = 10;
+    private static final int MAX_SUGGESTION_LIMIT = 20;
+
     private final TagRepository tagRepository;
+
+    // 검색창 태그 자동완성
+    @Transactional(readOnly = true)
+    public List<TagSuggestionDto> getSuggestions(String keyword, Integer limit) {
+        int safeLimit = (limit == null || limit <= 0)
+                ? DEFAULT_SUGGESTION_LIMIT
+                : Math.min(limit, MAX_SUGGESTION_LIMIT);
+        return tagRepository.findSuggestions(keyword, safeLimit);
+    }
 
     /**
      * 관리자용 메서드들
