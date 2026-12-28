@@ -152,4 +152,27 @@ class LiquorReadRepositoryTest {
         assertThat(notices).hasSize(1);
         assertThat(notices.get(0).title()).isEqualTo("서비스 점검 안내");
     }
+
+    @Test
+    void searchLiquorsMatchesSubcategoryAndTagNamesIgnoringSpaces() {
+        List<LiquorSearchItem> bySubcategory = liquorReadRepository.searchLiquors(
+                "싱글몰트", null, null, null, null, null, null, null, 5
+        );
+        assertThat(bySubcategory).extracting(LiquorSearchItem::id).containsExactly(10L);
+
+        List<LiquorSearchItem> bySubcategoryEn = liquorReadRepository.searchLiquors(
+                "single malt", null, null, null, null, null, null, null, 5
+        );
+        assertThat(bySubcategoryEn).extracting(LiquorSearchItem::id).containsExactly(10L);
+
+        List<LiquorSearchItem> byTag = liquorReadRepository.searchLiquors(
+                "피트", null, null, null, null, null, null, null, 5
+        );
+        assertThat(byTag).extracting(LiquorSearchItem::id).containsExactly(10L);
+
+        List<LiquorSearchItem> noMatch = liquorReadRepository.searchLiquors(
+                "스위트", null, null, null, null, null, null, null, 5
+        );
+        assertThat(noMatch).isEmpty();
+    }
 }

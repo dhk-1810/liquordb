@@ -49,8 +49,22 @@ public class LiquorReadRepository {
         Map<String, Object> params = new LinkedHashMap<>();
 
         if (keyword != null && !keyword.isBlank()) {
-            sql.append(" AND (LOWER(l.name) LIKE :kw OR LOWER(l.name_ko) LIKE :kw OR LOWER(l.manufacturer) LIKE :kw)");
-            params.put("kw", "%" + keyword.trim().toLowerCase(Locale.ROOT) + "%");
+            // 공백을 제거하고 비교해 "싱글몰트"와 "싱글 몰트"를 같은 검색어로 취급한다.
+            sql.append("""
+                     AND (REPLACE(LOWER(l.name), ' ', '') LIKE :kw
+                          OR REPLACE(LOWER(l.name_ko), ' ', '') LIKE :kw
+                          OR REPLACE(LOWER(l.manufacturer), ' ', '') LIKE :kw
+                          OR REPLACE(LOWER(sc.name), ' ', '') LIKE :kw
+                          OR REPLACE(LOWER(sc.name_ko), ' ', '') LIKE :kw
+                          OR EXISTS (
+                              SELECT 1
+                              FROM liquors_tags lt
+                              JOIN tags t ON lt.tag_id = t.id
+                              WHERE lt.liquor_id = l.id
+                                AND REPLACE(LOWER(t.name), ' ', '') LIKE :kw
+                          ))
+                    """);
+            params.put("kw", "%" + keyword.replaceAll("\\s+", "").toLowerCase(Locale.ROOT) + "%");
         }
         if (category != null && !category.isBlank()) {
             sql.append(" AND l.category = :category");

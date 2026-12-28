@@ -25,7 +25,7 @@ public class LiquorMcpTools {
             description = "조건에 맞는 주류 목록을 MySQL에서 검색합니다. 키워드, 주종(BEER/WINE/WHISKY/COCKTAIL/OTHER), 국가, 도수 범위, 최소 평점, 단종 제외, 정렬 기준을 지정할 수 있습니다."
     )
     public List<LiquorSearchItem> searchLiquors(
-            @ToolParam(description = "검색어 (영문명, 한글명, 제조사 부분 일치)", required = false) String keyword,
+            @ToolParam(description = "검색어 (영문명, 한글명, 제조사, 소분류명, 태그명 부분 일치, 공백 무시). 맛·향·스타일 질문은 '피트', '싱글몰트'처럼 핵심 단어 하나만 넣으세요.", required = false) String keyword,
             @ToolParam(description = "주종 대분류: BEER, WINE, WHISKY, COCKTAIL, OTHER 중 하나", required = false) String category,
             @ToolParam(description = "제조국 코드: KR(대한민국), US(미국), JP(일본), FR(프랑스), GB(영국/스코틀랜드), DE(독일), RU(러시아), UNKNOWN 중 하나", required = false) String country,
             @ToolParam(description = "최소 도수 (예: 40.0)", required = false) Double minAbv,
